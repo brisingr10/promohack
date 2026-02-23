@@ -12,18 +12,18 @@ const riskConfig: Record<
 > = {
   low: {
     label: "리스크 낮음",
-    dotClass: "bg-emerald-500",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50",
+    dotClass: "bg-[oklch(0.58_0.14_155)]",
+    className: "bg-[oklch(0.97_0.01_155)] text-[oklch(0.38_0.10_155)] border-[oklch(0.92_0.03_155)] hover:bg-[oklch(0.97_0.01_155)]",
   },
   medium: {
     label: "리스크 보통",
-    dotClass: "bg-amber-500",
-    className: "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-50",
+    dotClass: "bg-[oklch(0.72_0.16_70)]",
+    className: "bg-[oklch(0.97_0.01_70)] text-[oklch(0.42_0.10_55)] border-[oklch(0.92_0.03_70)] hover:bg-[oklch(0.97_0.01_70)]",
   },
   high: {
     label: "리스크 높음",
-    dotClass: "bg-rose-500",
-    className: "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-50",
+    dotClass: "bg-[oklch(0.55_0.22_25)]",
+    className: "bg-[oklch(0.97_0.01_25)] text-[oklch(0.42_0.10_25)] border-[oklch(0.92_0.03_25)] hover:bg-[oklch(0.97_0.01_25)]",
   },
 };
 

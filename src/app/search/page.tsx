@@ -1,30 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FilterPanel } from "@/components/filter/FilterPanel";
 import { FilterChips } from "@/components/filter/FilterChips";
 import { CategoryTabs } from "@/components/filter/CategoryTabs";
 import { PromotionGrid } from "@/components/promotion/PromotionGrid";
-import { promotions } from "@/data/promotions";
+import { createClient } from "@/lib/supabase/client";
+import { dbToPromotion, type DBPromotion } from "@/lib/supabase/mappers";
 import { filterPromotions } from "@/lib/helpers";
 import { ActiveFilters, defaultFilters } from "@/types/filter";
-import { CategorySlug } from "@/types/promotion";
+import { CategorySlug, Promotion } from "@/types/promotion";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
 
 export default function SearchPage() {
+  const [allPromotions, setAllPromotions] = useState<Promotion[]>([]);
+  const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<ActiveFilters>(defaultFilters);
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .from("promotions")
+      .select("*")
+      .eq("status", "approved")
+      .order("featured", { ascending: false })
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (data) setAllPromotions((data as DBPromotion[]).map(dbToPromotion));
+        setLoading(false);
+      });
+  }, []);
 
   const activeFilters: ActiveFilters = {
     ...filters,
     searchQuery: query || undefined,
   };
 
-  const results = filterPromotions(promotions, activeFilters);
+  const results = filterPromotions(allPromotions, activeFilters);
 
   const handleCategoryChange = (category?: CategorySlug) => {
     setFilters((prev) => ({ ...prev, category }));
@@ -76,7 +93,7 @@ export default function SearchPage() {
       <div className="mt-6 flex gap-8">
         {/* Desktop filter sidebar */}
         <aside className="hidden w-56 shrink-0 lg:block">
-          <div className="sticky top-24 rounded-xl border bg-white p-5">
+          <div className="sticky top-24 rounded-xl border bg-card p-5">
             <FilterPanel filters={filters} onFilterChange={setFilters} />
           </div>
         </aside>

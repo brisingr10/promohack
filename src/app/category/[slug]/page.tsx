@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, use } from "react";
-import { promotions } from "@/data/promotions";
+import { useState, useEffect, use } from "react";
 import { categories } from "@/data/categories";
+import { createClient } from "@/lib/supabase/client";
+import { dbToPromotion, type DBPromotion } from "@/lib/supabase/mappers";
 import { filterPromotions } from "@/lib/helpers";
 import { FilterPanel } from "@/components/filter/FilterPanel";
 import { FilterChips } from "@/components/filter/FilterChips";
 import { PromotionGrid } from "@/components/promotion/PromotionGrid";
 import { ActiveFilters, defaultFilters } from "@/types/filter";
-import { CategorySlug } from "@/types/promotion";
+import { CategorySlug, Promotion } from "@/types/promotion";
 import {
   Sparkles,
   GraduationCap,
@@ -37,10 +38,25 @@ export default function CategoryPage({
 }) {
   const { slug } = use(params);
   const category = categories.find((c) => c.slug === slug);
+  const [allPromotions, setAllPromotions] = useState<Promotion[]>([]);
   const [filters, setFilters] = useState<ActiveFilters>({
     ...defaultFilters,
     category: slug as CategorySlug,
   });
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .from("promotions")
+      .select("*")
+      .eq("status", "approved")
+      .eq("category", slug)
+      .order("featured", { ascending: false })
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (data) setAllPromotions((data as DBPromotion[]).map(dbToPromotion));
+      });
+  }, [slug]);
 
   if (!category) {
     return (
@@ -50,7 +66,7 @@ export default function CategoryPage({
     );
   }
 
-  const results = filterPromotions(promotions, filters);
+  const results = filterPromotions(allPromotions, filters);
   const Icon = iconMap[category.icon] || Sparkles;
 
   const handleRemoveFilter = (key: keyof ActiveFilters) => {
@@ -99,7 +115,7 @@ export default function CategoryPage({
       <div className="mt-6 flex gap-8">
         {/* Desktop filter sidebar */}
         <aside className="hidden w-56 shrink-0 lg:block">
-          <div className="sticky top-24 rounded-xl border bg-white p-5">
+          <div className="sticky top-24 rounded-xl border bg-card p-5">
             <FilterPanel filters={filters} onFilterChange={setFilters} />
           </div>
         </aside>

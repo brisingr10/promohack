@@ -1,10 +1,8 @@
-import { promotions } from "@/data/promotions";
+import { getRecentPromotions } from "@/lib/data/promotions";
 import { PromotionGrid } from "@/components/promotion/PromotionGrid";
 
-export function NewlyAdded() {
-  const newest = [...promotions]
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 6);
+export async function NewlyAdded() {
+  const newest = await getRecentPromotions(6);
 
   return (
     <section>

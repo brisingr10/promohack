@@ -1,17 +1,33 @@
 "use client";
 
-import { useState } from "react";
-import { promotions } from "@/data/promotions";
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { dbToPromotion, type DBPromotion } from "@/lib/supabase/mappers";
 import { getExpiringPromotions } from "@/lib/helpers";
 import { PromotionGrid } from "@/components/promotion/PromotionGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Clock } from "lucide-react";
+import type { Promotion } from "@/types/promotion";
 
 export default function ExpiringPage() {
+  const [allPromotions, setAllPromotions] = useState<Promotion[]>([]);
   const [period, setPeriod] = useState("30");
 
-  const expiring7 = getExpiringPromotions(promotions, 7);
-  const expiring30 = getExpiringPromotions(promotions, 30);
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .from("promotions")
+      .select("*")
+      .eq("status", "approved")
+      .not("expiry_date", "is", null)
+      .order("expiry_date", { ascending: true })
+      .then(({ data }) => {
+        if (data) setAllPromotions((data as DBPromotion[]).map(dbToPromotion));
+      });
+  }, []);
+
+  const expiring7 = getExpiringPromotions(allPromotions, 7);
+  const expiring30 = getExpiringPromotions(allPromotions, 30);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">

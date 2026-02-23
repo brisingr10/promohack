@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# tool-generated local files
+.interface-design/
+.playwright-mcp/
+
+# supabase
+supabase/.temp/

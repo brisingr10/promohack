@@ -1,9 +1,8 @@
-import { promotions } from "@/data/promotions";
-import { getFeaturedPromotions } from "@/lib/helpers";
+import { getFeaturedPromotions } from "@/lib/data/promotions";
 import { PromotionGrid } from "@/components/promotion/PromotionGrid";
 
-export function TopPromos() {
-  const featured = getFeaturedPromotions(promotions).slice(0, 5);
+export async function TopPromos() {
+  const featured = await getFeaturedPromotions(5);
 
   return (
     <section>

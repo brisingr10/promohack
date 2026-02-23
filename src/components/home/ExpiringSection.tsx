@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { promotions } from "@/data/promotions";
-import { getExpiringPromotions } from "@/lib/helpers";
+import { getExpiringPromotions } from "@/lib/data/promotions";
 import { PromotionCard } from "@/components/promotion/PromotionCard";
 import { ArrowRight } from "lucide-react";
 
-export function ExpiringSection() {
-  const expiring = getExpiringPromotions(promotions, 60);
+export async function ExpiringSection() {
+  const expiring = await getExpiringPromotions(60);
 
   if (expiring.length === 0) return null;
 

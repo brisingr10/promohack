@@ -29,7 +29,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
@@ -69,7 +69,7 @@ export function Header() {
                 카테고리
               </button>
               <div className="invisible absolute left-0 top-full pt-2 opacity-0 transition-all group-hover:visible group-hover:opacity-100">
-                <div className="rounded-xl border bg-white p-2 shadow-lg">
+                <div className="rounded-xl border bg-card p-2 shadow-lg">
                   {categoryItems.map((item) => (
                     <Link
                       key={item.href}

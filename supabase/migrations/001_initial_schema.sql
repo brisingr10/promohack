@@ -95,14 +95,19 @@ CREATE INDEX idx_promotions_expiry ON promotions(expiry_date) WHERE expiry_date 
 CREATE INDEX idx_promotions_created ON promotions(created_at DESC);
 CREATE UNIQUE INDEX idx_promotions_source_dedup ON promotions(source, source_id) WHERE source_id IS NOT NULL;
 
--- 풀텍스트 검색
+-- 풀텍스트 검색 (IMMUTABLE 함수로 래핑)
+CREATE OR REPLACE FUNCTION promotions_search_text(p promotions) RETURNS tsvector
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT to_tsvector('simple',
+    COALESCE(p.service_name, '') || ' ' ||
+    COALESCE(p.service_name_ko, '') || ' ' ||
+    COALESCE(p.benefit_description, '') || ' ' ||
+    COALESCE(array_to_string(p.tags, ' '), '')
+  );
+$$;
+
 CREATE INDEX idx_promotions_search ON promotions USING GIN (
-  to_tsvector('simple',
-    COALESCE(service_name, '') || ' ' ||
-    COALESCE(service_name_ko, '') || ' ' ||
-    COALESCE(benefit_description, '') || ' ' ||
-    COALESCE(array_to_string(tags, ' '), '')
-  )
+  promotions_search_text(promotions)
 );
 
 -- updated_at 자동 갱신

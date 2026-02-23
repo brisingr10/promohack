@@ -1,5 +1,5 @@
-import { promotions } from "@/data/promotions";
 import { notFound } from "next/navigation";
+import { getPromotionBySlug, getRelatedPromotions } from "@/lib/data/promotions";
 import { KoreaStatusBadge } from "@/components/promotion/KoreaStatusBadge";
 import { RiskBadge } from "@/components/promotion/RiskBadge";
 import { BenefitDisplay } from "@/components/promotion/BenefitDisplay";
@@ -7,7 +7,8 @@ import { StepGuide } from "@/components/promotion/StepGuide";
 import { RequirementTags } from "@/components/promotion/RequirementTags";
 import { ExpiryCountdown } from "@/components/promotion/ExpiryCountdown";
 import { PromotionGrid } from "@/components/promotion/PromotionGrid";
-import { formatDateKo, getRequirementLabel } from "@/lib/helpers";
+import { formatDateKo } from "@/lib/helpers";
+import type { CategorySlug } from "@/types/promotion";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -49,24 +50,22 @@ const audienceLabels: Record<string, string> = {
   anyone: "누구나",
 };
 
-export function generateStaticParams() {
-  return promotions.map((p) => ({ id: p.id }));
-}
-
 export default async function PromotionDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const promotion = promotions.find((p) => p.id === id);
+  const promotion = await getPromotionBySlug(id);
 
   if (!promotion) notFound();
 
   const CategoryIcon = categoryIcons[promotion.category] || Sparkles;
-  const related = promotions
-    .filter((p) => p.category === promotion.category && p.id !== promotion.id)
-    .slice(0, 3);
+  const related = await getRelatedPromotions(
+    promotion.category as CategorySlug,
+    promotion.id,
+    3
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
@@ -91,8 +90,8 @@ export default async function PromotionDetailPage({
       <div className="mx-auto max-w-3xl">
         {/* Header */}
         <div className="flex items-start gap-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-100 to-slate-50 border">
-            <CategoryIcon className="h-7 w-7 text-slate-500" />
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[oklch(0.97_0.008_75)] border border-[oklch(0.93_0.006_75)]">
+            <CategoryIcon className="h-7 w-7 text-[oklch(0.48_0.02_55)]" />
           </div>
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -115,12 +114,12 @@ export default async function PromotionDetailPage({
         {/* Benefit */}
         <section>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-100 text-blue-600">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10 text-primary">
               <Sparkles className="h-3.5 w-3.5" />
             </span>
             혜택 정보
           </h2>
-          <div className="rounded-xl border bg-white p-5">
+          <div className="rounded-xl border bg-card p-5">
             <BenefitDisplay benefit={promotion.benefit} size="lg" />
           </div>
         </section>
@@ -130,12 +129,12 @@ export default async function PromotionDetailPage({
         {/* Conditions */}
         <section>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-slate-600">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-muted text-muted-foreground">
               <Users className="h-3.5 w-3.5" />
             </span>
             적용 조건
           </h2>
-          <div className="rounded-xl border bg-white p-5 space-y-3">
+          <div className="rounded-xl border bg-card p-5 space-y-3">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">대상</span>
               <span className="font-medium">
@@ -174,12 +173,12 @@ export default async function PromotionDetailPage({
         {/* Execution guide */}
         <section>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100 text-emerald-600">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[oklch(0.94_0.03_155)] text-[oklch(0.45_0.12_155)]">
               <CheckCircle2 className="h-3.5 w-3.5" />
             </span>
             실행 가이드
           </h2>
-          <div className="rounded-xl border bg-white p-5">
+          <div className="rounded-xl border bg-card p-5">
             <StepGuide steps={promotion.executionSteps} />
           </div>
         </section>
@@ -190,12 +189,12 @@ export default async function PromotionDetailPage({
             <Separator className="my-6" />
             <section>
               <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-100 text-amber-600">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[oklch(0.94_0.03_70)] text-[oklch(0.50_0.12_70)]">
                   <Shield className="h-3.5 w-3.5" />
                 </span>
                 자동결제 방지
               </h2>
-              <div className="rounded-xl border bg-white p-5 space-y-3">
+              <div className="rounded-xl border bg-card p-5 space-y-3">
                 <div className="flex items-start justify-between gap-4 text-sm">
                   <span className="text-muted-foreground shrink-0">해지 위치</span>
                   <span className="font-medium text-right font-mono text-xs">
@@ -209,7 +208,7 @@ export default async function PromotionDetailPage({
                   </span>
                 </div>
                 {promotion.cancellationGuide.notes && (
-                  <p className="text-xs text-muted-foreground bg-amber-50 rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground bg-[oklch(0.97_0.01_70)] rounded-lg p-3">
                     {promotion.cancellationGuide.notes}
                   </p>
                 )}
@@ -224,13 +223,13 @@ export default async function PromotionDetailPage({
             <Separator className="my-6" />
             <section>
               <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-rose-100 text-rose-600">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[oklch(0.94_0.03_25)] text-[oklch(0.50_0.15_25)]">
                   <AlertTriangle className="h-3.5 w-3.5" />
                 </span>
                 리스크 안내
               </h2>
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-5">
-                <p className="text-sm text-rose-700">{promotion.riskNote}</p>
+              <div className="rounded-xl border border-[oklch(0.90_0.04_25)] bg-[oklch(0.97_0.01_25)] p-5">
+                <p className="text-sm text-[oklch(0.42_0.12_25)]">{promotion.riskNote}</p>
               </div>
             </section>
           </>
@@ -241,12 +240,12 @@ export default async function PromotionDetailPage({
         {/* Verification */}
         <section>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100 text-emerald-600">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[oklch(0.94_0.03_155)] text-[oklch(0.45_0.12_155)]">
               <Clock className="h-3.5 w-3.5" />
             </span>
             검증 정보
           </h2>
-          <div className="rounded-xl border bg-white p-5">
+          <div className="rounded-xl border bg-card p-5">
             <div className="flex items-center gap-6 text-sm">
               <div>
                 <span className="text-muted-foreground">최근 검증일</span>

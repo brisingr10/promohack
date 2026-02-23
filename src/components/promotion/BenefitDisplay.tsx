@@ -11,7 +11,7 @@ export function BenefitDisplay({ benefit, size = "sm" }: BenefitDisplayProps) {
   if (size === "lg") {
     return (
       <div>
-        <Badge variant="outline" className="mb-2 text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-50">
+        <Badge variant="outline" className="mb-2 text-xs bg-[oklch(0.96_0.02_255)] text-[oklch(0.38_0.12_255)] border-[oklch(0.91_0.04_255)] hover:bg-[oklch(0.96_0.02_255)]">
           {getBenefitTypeLabel(benefit.type)}
         </Badge>
         <p className="text-xl font-bold text-foreground">{benefit.description}</p>

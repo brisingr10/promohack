@@ -12,16 +12,16 @@ const quickFilters = [
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/80 to-background pb-12 pt-16 lg:pb-16 lg:pt-24">
-      {/* Background decoration */}
+    <section className="relative overflow-hidden bg-gradient-to-b from-[oklch(0.97_0.012_75)] to-background pb-12 pt-16 lg:pb-16 lg:pt-24">
+      {/* Background decoration — warm paper wash */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute left-1/4 top-0 h-72 w-72 rounded-full bg-blue-200/20 blur-3xl" />
-        <div className="absolute right-1/4 bottom-0 h-72 w-72 rounded-full bg-violet-200/20 blur-3xl" />
+        <div className="absolute left-1/4 top-0 h-72 w-72 rounded-full bg-[oklch(0.90_0.03_75/0.20)] blur-3xl" />
+        <div className="absolute right-1/4 bottom-0 h-72 w-72 rounded-full bg-[oklch(0.88_0.04_255/0.12)] blur-3xl" />
       </div>
 
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <Badge variant="outline" className="mb-4 text-xs bg-white/80 border-primary/20 text-primary hover:bg-white/80">
+          <Badge variant="outline" className="mb-4 text-xs bg-card/80 border-primary/20 text-primary hover:bg-card/80">
             해외 프로모션 실시간 검증
           </Badge>
           <h1 className="text-3xl font-bold tracking-tight text-foreground lg:text-5xl">
@@ -43,7 +43,7 @@ export function HeroSection() {
                 <Input
                   readOnly
                   placeholder="서비스명이나 혜택을 검색하세요..."
-                  className="h-12 cursor-pointer rounded-xl bg-white pl-10 text-sm shadow-sm border-border/50 hover:border-primary/30 transition-colors"
+                  className="h-12 cursor-pointer rounded-xl bg-card pl-10 text-sm shadow-[0_1px_3px_oklch(0.20_0.01_55/0.05)] border-border/50 hover:border-primary/30 transition-colors"
                 />
               </div>
             </Link>
@@ -55,7 +55,7 @@ export function HeroSection() {
               <Link key={f.label} href={f.href}>
                 <Badge
                   variant="secondary"
-                  className="cursor-pointer px-3 py-1 text-xs transition-colors hover:bg-primary hover:text-white"
+                  className="cursor-pointer px-3 py-1 text-xs transition-colors hover:bg-primary hover:text-primary-foreground"
                 >
                   {f.label}
                 </Badge>
